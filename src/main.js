@@ -188,7 +188,7 @@ async function loadAssets() {
     ];
 
     try {
-        const imagePromises = imageNames.map(name => loadImageAsset(`assets/images/${name}.png`));
+        const imagePromises = imageNames.map(name => loadImageAsset(`../assets/images/${name}.png`));
         const loadedImages = await Promise.all(imagePromises);
         console.log('All image assets loaded successfully.');
         for (let i = 0; i < imageNames.length; i++) {
@@ -199,7 +199,7 @@ async function loadAssets() {
     };
 
     try {
-        const soundPromises = soundNames.map(name => loadSoundAsset(`assets/sounds/${name}.wav`));
+        const soundPromises = soundNames.map(name => loadSoundAsset(`../assets/sounds/${name}.wav`));
         const loadedSounds = await Promise.all(soundPromises);
         console.log('All sound assets loaded successfully.');
         for (let i = 0; i < soundNames.length; i++) {
@@ -231,7 +231,7 @@ async function loadAssets() {
 async function loadModels() {
     const loader = new GLTFLoader();
     const modelNames = Object.keys(modelKey);
-    const modelPromises = modelNames.map(name => loader.loadAsync(`models/${name}.gltf`));
+    const modelPromises = modelNames.map(name => loader.loadAsync(`../models/${name}.gltf`));
     const gltfs = await Promise.all(modelPromises);
     console.log('All models loaded successfully.');
 
