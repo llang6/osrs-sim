@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <title>osrs-sim</title>
+    <script type="module" crossorigin src="/assets/index-CZNaiwwf.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BW9G7_WV.css">
+  </head>
+
+  <body>
+
+    <div id="game-container" width="1140px" height="700px">
+
+      <div id="loading-screen" width="1140px" height="700px">
+        <h1 text-align="center">Loading...</h1>
+      </div>
+
+      <div id="welcome-screen" width="1140px" height="700px">
+        <h1>Welcome!</h1>
+        <h2>Choose your simulation:</h2>
+        <div id="button-container">
+          <button class="button" id="launchCustom" width="100px" height="25px">Custom</button>
+          <button class="button" id="launchWardens" width="100px" height="25px">Wardens (Phase 4)</button>
+          <button class="button" id="gauntlet-options-button" width="100px" height="25px">Corrupted Gauntlet</button>
+        </div>
+        <h4>
+          *Made with: ThreeJS, RuneMonk, the OSRS Wiki, and OSRS. All assets are property of Jagex.
+        </h4>
+      </div>
+
+      <div id="gauntlet-options-screen" width="1140px" height="700px">
+        <button class="button" id="go-back-button" width="100px" height="25px">Back</button>
+        <h1>Corrupted Gauntlet</h1>
+        <form id="gauntlet-options-form">
+          <p><em>Set your stats:</em></p>
+          <div id="stat-block">
+            <div>
+              <label for="attack">Attack:</label>
+              <input type="number" id="attack" min="1" max="99" value="99">
+              <br>
+              <label for="strength">Strength:</label>
+              <input type="number" id="strength" min="1" max="99" value="99">
+              <br>
+              <label for="defence">Defence:</label>
+              <input type="number" id="defence" min="1" max="99" value="99">
+            </div>
+            <div>
+              <label for="ranged">Ranged:</label>
+              <input type="number" id="ranged" min="1" max="99" value="99">
+              <br>
+              <label for="magic">Magic:</label>
+              <input type="number" id="magic" min="1" max="99" value="99">
+            </div>
+            <div>
+              <label for="hitpoints">Hitpoints:</label>
+              <input type="number" id="hitpoints" min="1" max="99" value="99">
+              <br>
+              <label for="prayer">Prayer:</label>
+              <input type="number" id="prayer" min="1" max="99" value="99">
+            </div>
+          </div>
+
+          <p><em>Choose your weapons:</em></p>
+          <input type="radio" id="rangedAndMagic" name="weapons" value="rangedAndMagic" checked>
+          <label for="rangedAndMagic">Bow + Staff</label><br>
+          <input type="radio" id="rangedAndMelee" name="weapons" value="rangedAndMelee">
+          <label for="rangedAndMelee">Bow + Halberd</label><br>
+          <input type="radio" id="magicAndMelee" name="weapons" value="magicAndMelee">
+          <label for="magicAndMelee">Staff + Halberd</label>
+
+          <p><em>Modify the fight:</em></p>
+          <input type="radio" id="fullFight" name="fight" value="fullFight" checked>
+          <label for="fullFight">Full fight</label><br>
+          <input type="radio" id="skipToPhase3" name="fight" value="skipToPhase3">
+          <label for="skipToPhase3">Skip to Phase 3</label><br>
+          <input type="radio" id="phase3Endurance" name="fight" value="phase3Endurance">
+          <label for="phase3Endurance">Phase 3 Endurance</label><br>
+          <input type="checkbox" id="invincibility" name="invincibility" value="invincibility" checked>
+          <label for="invincibility">Invincibility?</label><br>
+          <input type="checkbox" id="infinitePrayer" name="infinitePrayer" value="infinitePrayer" checked>
+          <label for="infinitePrayer">Infinite prayer?</label><br>
+          <input type="checkbox" id="infiniteRun" name="infiniteRun" value="infiniteRun" checked>
+          <label for="infiniteRun">Infinite run energy?</label>
+        </form>
+        <br>
+        <button class="button" id="launch-gauntlet-button" width="100px" height="25px">Go!</button>
+      </div>
+
+      <canvas id="c" width="840px" height="600px"></canvas>
+
+      <canvas id="c2" width="840px" height="600px"></canvas>
+
+      <canvas id="UI" width="300px" height="700px"></canvas>
+
+      <div id="chat" width="836px" height="96px"></div>
+    </div>
+
+
+  </body>
+
+</html>
+
