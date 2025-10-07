@@ -1,0 +1,396 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { AnimationHelper } from './AnimationHelper.js';
+import { simGauntlet } from './simGauntlet.js';
+
+
+const modelKey = {
+    'Lad': {
+        'human_ready_alt': 'idle',
+        'human_walk_f': 'walk',
+        'human_walk_l': 'strafeLeft',
+        'human_walk_r': 'strafeRight',
+        'league_5_khopesh_run_f': 'run',
+        'human_axe_hack': 'attackMelee',
+        'human_throw': 'attackThrown',
+        'human_blunt_block': 'damage',
+        'human_eat': 'eat',
+        'human_death': 'death'
+    },
+    'Warrior': {
+        'human_ready': 'idle',
+        'human_death': 'death',
+        'human_throw': 'throw',
+        'human_blown_end_getup_priority': 'knockback',
+        'human_troll_flyback_merge': 'knockback_alt',
+        'human_dhsword_block': 'damage',
+        'human_sword_block': 'damage_alt',
+        'human_shield_defence': 'damage_alt_2',
+        'human_walk_f': 'walk',
+        'human_running': 'run',
+        'human_walk_l': 'strafeLeft',
+        'human_walk_r': 'strafeRight',
+        'human_sword_slash': 'attackMeleeSlash',
+        'human_axe_hack': 'attackMeleeSlash_alt',
+        'human_sword_stab': 'attackMeleeStab',
+        'human_eat': 'eat'
+    },
+    'Ranger': {
+        'human_ready': 'idle',
+        'human_death': 'death',
+        'human_throw': 'throw',
+        'human_blown_end_getup_priority': 'knockback',
+        'human_troll_flyback_merge': 'knockback_alt',
+        'human_blunt_block': 'damage',
+        'human_walk_f': 'walk',
+        'human_running': 'run',
+        'human_walk_l': 'strafeLeft',
+        'human_walk_r': 'strafeRight',
+        'human_bow': 'attackRanged',
+        'human_eat': 'eat'
+    },
+    'Mage': {
+        'human_ready': 'idle',
+        'human_death': 'death',
+        'human_throw': 'throw',
+        'human_blown_end_getup_priority': 'knockback',
+        'human_troll_flyback_merge': 'knockback_alt',
+        'human_staff_block': 'damage',
+        'human_walk_f': 'walk',
+        'human_running': 'run',
+        'human_walk_l': 'strafeLeft',
+        'human_walk_r': 'strafeRight',
+        'human_castwave_staff': 'attackMagic',
+        'zaros_vertical_casting': 'attackMagic_alt',
+        'human_eat': 'eat'
+    },
+    'Yami': {
+        'npc_yama01_idle01': 'idle',
+        'npc_yama01_walk01': 'walk',
+        'npc_yama01_magic01': 'attackSnap',
+        'npc_yama01_melee01': 'attackMelee',
+        'npc_yama01_stomp01': 'attackStomp' 
+    },
+    'Hunllef': {
+        'hunllef_ready': 'idle',
+        'hunllef_walk': 'walk',
+        'hunllef_attack_ranged': 'attackProjectile',
+        'hunllef_attack_melee': 'attackStomp',
+        'hunllef_attack_special': 'attackSpecial',
+        'hunllef_attack_transition_ranged': 'changeToRanged',
+        'hunllef_attack_transition_magic': 'changeToMagic',
+        'hunllef_death_part_a': 'death'
+    },
+    'vfxShadowWarning': {
+        'tempoross_lightning_cloud_shadow': 'idle'
+    },
+    'vfxLightning': {
+        'hallowed_statue_lightning_end_strike': 'idle'
+    },
+    'vfxCloud': {
+        'vfx_colosseum_explosion01': 'idle'
+    },
+    'vfxMagicProjectile': {
+        'vfx_leviathan_01_projectile_spotanim_ranged_01': 'idle'
+    },
+    'vfxMagicProjectileImpact': {
+        'vfx_leviathan_01_projectile_impact_01': 'idle'
+    },
+    'vfxRangedProjectile' : {
+        'vfx_leviathan_01_projectile_spotanim_ranged_01': 'idle'
+    },
+    'vfxRangedProjectileImpact' : {
+        'vfx_leviathan_01_projectile_impact_01': 'idle'
+    },
+    'vfxMeleeProjectile': {
+        'vfx_leviathan_01_projectile_spotanim_ranged_01': 'idle'
+    },
+    'vfxMeleeProjectileImpact': {
+        'vfx_leviathan_01_projectile_impact_01': 'idle'
+    },
+    'vfxHunllefMagicTravel': {
+        'hunllef_projectile_magic': 'idle'
+    },
+    'vfxHunllefMagicImpact': {
+        'wave_impact': 'idle'
+    },
+    'vfxHunllefPrayerTravel': {
+        'ds2_vorkath_fireball': 'idle'
+    },
+    'vfxHunllefPrayerImpact': {
+        'wave_impact': 'idle'
+    },
+    'vfxHunllefRangedTravel': {
+        'hunllef_projectile_ranged': 'idle'
+    },
+    'vfxTornado': {
+        'hunllef_tornado_proj_short': 'idle'
+    },
+    'vfxArrowTravel': {
+        'dark_lord_attack_ranged_single': 'idle'
+    },
+    'vfxFirewaveTravel': {
+        'wave_travel': 'idle'
+    },
+    'vfxFirewaveImpact': {
+        'wave_impact': 'idle'
+    }
+};
+
+
+let imageMap = {};
+let soundMap = {};
+let modelMap = {};
+
+
+async function loadAssets() {
+    const imageNames = [
+        'yellowX',
+        'redX',
+        'redHitsplat',
+        'blueHitsplat',
+        'purpleHitsplat',
+        'protectFromMagic',
+        'protectFromRanged',
+        'protectFromMelee',
+        'uiPrayer',
+        'uiInventory',
+        'paddlefish',
+        'egniol',
+        'crystalHalberd',
+        'crystalBow',
+        'crystalStaff',
+        'walk',
+        'run'
+    ];
+
+    const soundNames = [
+        'enemyDamage',
+        'playerDamageBlock',
+        'playerDamage1',
+        'playerDamage2',
+        'playerDamage3',
+        'playerDamage4',
+        'lightning',
+        'projectileShoot',
+        'projectileImpact',
+        'slash',
+        'burn',
+        'hunllefChange',
+        'hunllefMagic',
+        'hunllefRanged',
+        'hunllefPrayer',
+        'hunllefStomp',
+        'hunllefTornado',
+        'playerShoot',
+        'prayerDepleted',
+        'prayerDenied'
+    ];
+
+    try {
+        const imagePromises = imageNames.map(name => loadImageAsset(`assets/images/${name}.png`));
+        const loadedImages = await Promise.all(imagePromises);
+        console.log('All image assets loaded successfully.');
+        for (let i = 0; i < imageNames.length; i++) {
+            imageMap[`${imageNames[i]}`] = loadedImages[i];
+        };
+    } catch (error) {
+        console.error('Error loading image assets:', error);
+    };
+
+    try {
+        const soundPromises = soundNames.map(name => loadSoundAsset(`assets/sounds/${name}.wav`));
+        const loadedSounds = await Promise.all(soundPromises);
+        console.log('All sound assets loaded successfully.');
+        for (let i = 0; i < soundNames.length; i++) {
+            soundMap[`${soundNames[i]}`] = loadedSounds[i];
+        };
+    } catch (error) {
+        console.error('Error loading sound assets:', error);
+    };
+
+    function loadImageAsset(url) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error(`Failed to load image: ${url}`));
+            img.src = url;
+        });
+    };
+
+    function loadSoundAsset(url) {
+        return new Promise((resolve, reject) => {
+            const audio = new Audio(url);
+            audio.addEventListener('canplaythrough', () => {resolve(audio)});
+            audio.addEventListener('error', () => {reject(new Error(`Failed to load sound: ${url}`))});
+        });
+    };
+};
+
+
+async function loadModels() {
+    const loader = new GLTFLoader();
+    const modelNames = Object.keys(modelKey);
+    const modelPromises = modelNames.map(name => loader.loadAsync(`models/${name}.gltf`));
+    const gltfs = await Promise.all(modelPromises);
+    console.log('All models loaded successfully.');
+
+    for (let i = 0; i < modelNames.length; i++) {
+        const name = modelNames[i];
+        const gltfModel = gltfs[i].scene;
+        const gltfAnimations = gltfs[i].animations;
+        const mixer = new THREE.AnimationMixer(gltfModel);
+        const animationsMap = new Map();
+        console.log(`Extracting ${name} animations...`);
+        let idleAnimation = false;
+        gltfAnimations.forEach((a) => {
+            console.log('    Animation found:', a.name, 'duration =', a.duration);
+            try {
+                const nickname = modelKey[name][a.name];
+                animationsMap.set(nickname, mixer.clipAction(a));
+                if (nickname === 'idle') {
+                    idleAnimation = true;
+                };
+            } catch (error) {
+                animationsMap.set(a.name, mixer.clipAction(a));
+            };
+        });
+        const animationHelper = new AnimationHelper(gltfModel, mixer, animationsMap, idleAnimation ? 'idle' : null);
+        modelMap[name] = {
+            'gltf': gltfs[i],
+            'model': gltfModel,
+            'animations': gltfAnimations,
+            'animationHelper': animationHelper
+        };
+    };
+};
+
+
+function welcome() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // show welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'all';
+    welcomeScreen.style.visibility = 'visible';
+
+    // hide options screens
+    const gauntletOptionsScreen = document.getElementById('gauntlet-options-screen');
+    gauntletOptionsScreen.style.pointerEvents = 'none';
+    gauntletOptionsScreen.style.visibility = 'hidden';
+
+    // hide game elements
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'none';
+    canvas.style.visibility = 'hidden';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'hidden';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'none';
+    UI.style.visibility = 'hidden';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'hidden';
+};
+
+
+export function goToGauntletOptions() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // hide welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'none';
+    welcomeScreen.style.visibility = 'hidden';
+
+    // show options screen
+    const gauntletOptionsScreen = document.getElementById('gauntlet-options-screen');
+    gauntletOptionsScreen.style.pointerEvents = 'all';
+    gauntletOptionsScreen.style.visibility = 'visible';
+
+    // hide game elements
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'none';
+    canvas.style.visibility = 'hidden';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'hidden';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'none';
+    UI.style.visibility = 'hidden';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'hidden';
+};
+
+
+function launchGauntlet() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // hide welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'none';
+    welcomeScreen.style.visibility = 'hidden';
+
+    // hide options screen
+    const gauntletOptionsScreen = document.getElementById('gauntlet-options-screen');
+    gauntletOptionsScreen.style.pointerEvents = 'none';
+    gauntletOptionsScreen.style.visibility = 'hidden';
+
+    // show game screen
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'all';
+    canvas.style.visibility = 'visible';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'visible';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'all';
+    UI.style.visibility = 'visible';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'visible';
+
+    // parse options
+    let styles;
+    const weapons = document.querySelector('#gauntlet-options-form input[name="weapons"]:checked').value;
+    if (weapons === 'rangedAndMelee') {
+        styles =  ['Ranged', 'Melee'];
+    } else if (weapons === 'rangedAndMagic') {
+        styles = ['Ranged', 'Magic']
+    } else if (weapons === 'magicAndMelee') {
+        styles = ['Magic', 'Melee'];
+    };
+    const options = {
+        'attack': document.querySelector('#gauntlet-options-form #stat-block #attack').value,
+        'strength': document.querySelector('#gauntlet-options-form #stat-block #strength').value,
+        'defence': document.querySelector('#gauntlet-options-form #stat-block #defence').value,
+        'ranged': document.querySelector('#gauntlet-options-form #stat-block #ranged').value,
+        'magic': document.querySelector('#gauntlet-options-form #stat-block #magic').value,
+        'hitpoints': document.querySelector('#gauntlet-options-form #stat-block #hitpoints').value,
+        'prayer': document.querySelector('#gauntlet-options-form #stat-block #prayer').value,
+        'styles': styles,
+        'fight': document.querySelector('#gauntlet-options-form input[name="fight"]:checked').value,
+        'invincibility': document.querySelector('#gauntlet-options-form #invincibility').checked,
+        'infinitePrayer': document.querySelector('#gauntlet-options-form #infinitePrayer').checked,
+        'infiniteRun': document.querySelector('#gauntlet-options-form #infiniteRun').checked
+    };
+
+    // run game code with options
+    simGauntlet(modelMap, modelKey, imageMap, soundMap, options);
+};
+
+
+const gauntletOptionsButton = document.getElementById('gauntlet-options-button');
+gauntletOptionsButton.onclick = goToGauntletOptions;
+
+const goBackButton = document.getElementById('go-back-button');
+goBackButton.onclick = welcome;
+
+const launchGauntletButton = document.getElementById('launch-gauntlet-button');
+launchGauntletButton.onclick = launchGauntlet;
+
+
+await loadAssets();
+await loadModels();
+welcome();
