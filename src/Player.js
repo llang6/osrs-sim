@@ -184,7 +184,14 @@ export class Player {
         }
         else {
             let drainEffect = 0;
-            const drainResistance = 60 + 2 * this.stats[this.attackStyle].prayerBonus;
+            let prayerBonus = 0;
+            if (this.stats.combatOverride && this.stats.Custom.prayerBonus) {
+                prayerBonus = this.stats.Custom.prayerBonus;
+            }
+            else if (this.stats[this.attackStyle] && this.stats[this.attackStyle].prayerBonus) {
+                prayerBonus = this.stats[this.attackStyle].prayerBonus;
+            };
+            const drainResistance = 60 + 2 * prayerBonus;
             if (this.protectionPrayer) {
                 drainEffect += drainEffects[`protect${this.protectionPrayer}`];
             };
@@ -257,18 +264,22 @@ export class Player {
 
     eatFood() {
         if (this.state !== 'active') {return};
+        if (this.foodTimer > 0) {return};
         this.setAttackTarget(null);
         this.health = Math.min(this.health + 20, this.stats.lvlHitpoints);
         this.foodTimer += 3;
-        if (this.attackTimer) {
+        if (this.attackTimer > 0) {
             this.attackTimer += 3;
         };
         this.animationHelper.playAnimation('eat');
         this.data.tracking.foodCount += 1;
+        console.log('eating food on tick', this.data.game.tick)
+        console.log('foodTimer:', this.foodTimer, 'attackTimer', this.attackTimer)
     };
 
     drinkPotion() {
         if (this.state !== 'active') {return};
+        if (this.potionTimer > 0) {return};
         this.setAttackTarget(null);
         this.prayerPoints = Math.min(this.prayerPoints + (7 + Math.floor(this.stats.lvlPrayer / 4)), this.stats.lvlPrayer);
         this.runEnergy = Math.min(this.runEnergy + 4000, 10000);
@@ -277,6 +288,11 @@ export class Player {
         this.foodTimer += 3;
         this.animationHelper.playAnimation('eat');
         this.data.tracking.drinkCount += 1;
+    };
+
+    decrementTimers() {
+        this.foodTimer = Math.max(this.foodTimer - 1, 0);
+        this.potionTimer = Math.max(this.potionTimer - 1, 0);
     };
 
     recoverHitpoints() {
@@ -296,7 +312,7 @@ export class Player {
             this.soundMap['playerDamageBlock'].currentTime = 0;
             this.soundMap['playerDamageBlock'].play();
         }
-        else {
+        else if (value > 0) {
             const soundInd = 1 + Math.floor(Math.random() * 4);
             this.soundMap[`playerDamage${soundInd}`].currentTime = 0;
             this.soundMap[`playerDamage${soundInd}`].play();
@@ -615,17 +631,39 @@ export class Player {
     };
 
     attack() {
+
         if (this.state !== 'active') {return};
+
         this.attackTimer --;
+
         if (this.attackTarget) {
+
+            if (this.attackTarget.state === 'inactive') {
+                // stop attacking a dead npc
+                this.setAttackTarget(null);
+                return;
+            };
+
             this.turnToTarget(this.attackTarget);
+
             let { meleeTiles, underTiles } = helpers.getAccessoryTiles(this.attackTarget.tilePosition, this.attackTarget.size, this.gameProperties);
             const d = helpers.getTileDistance(this.tilePosition, underTiles);
-            const outOfRange = d > this.stats[this.attackStyle].attackRange;
-            const onCorner = (this.stats[this.attackStyle].attackRange === 1) && !(helpers.contains(meleeTiles, this.tilePosition));
+            let attackRange;
+            if (this.stats.combatOverride && this.stats.Custom.attackRange) {
+                attackRange = this.stats.Custom.attackRange;
+            } 
+            else if (this.stats[this.attackStyle].attackRange) {
+                attackRange = this.stats[this.attackStyle].attackRange;
+            };
+            const outOfRange = d > attackRange;
+            const onCorner = (attackRange === 1) && !(helpers.contains(meleeTiles, this.tilePosition));
+
             if (!(outOfRange) && !(onCorner)) {
+
                 this.path = [];
+
                 if (this.attackTimer <= 0) {
+
                     // attack
                     let delay;
                     if (this.attackStyle === 'Melee') {
@@ -644,28 +682,49 @@ export class Player {
                         // this.soundMap['projectileShoot'].play(); // change this sound
                         delay = (d <= 2) ? 2 : 3;
                         this.projectiles.addNewProjectile(this.hull, this.attackTarget.hull, 'Magic', delay);
-                    }
-                    let damage = 0;
-                    const { p, M } = this.gauntletCombatCalc();
-                    if (Math.random() < p) {
-                        damage = Math.min(Math.max(Math.floor(Math.random() * (M + 1)), 1), this.attackTarget.health);
                     };
+
+                    let damage = 0;
+                    if (this.stats.combatOverride) {
+                        if (Math.random() < this.stats.Custom.accuracy) {
+                            damage = this.stats.Custom.minHit + Math.floor(Math.random() * (this.stats.Custom.maxHit - this.stats.Custom.minHit + 1));
+                            damage = Math.min(Math.max(damage, 1), this.attackTarget.health);
+                        };
+                    }
+                    else {
+                        const { p, M } = this.gauntletCombatCalc();
+                        if (Math.random() < p) {
+                            damage = Math.min(Math.max(Math.floor(Math.random() * (M + 1)), 1), this.attackTarget.health);
+                        };
+                    };
+
                     const prayedAgainst = this.attackTarget.protectionPrayer === this.attackStyle;
                     if (prayedAgainst) {damage = 0};
-                    // this.attackTarget.takeDelayedDamage(damage, prayedAgainst, delay);
-                    //
+
                     this.data.requests.queue.push({
                         'fun': () => {
                             this.lastAttackTarget.takeDamage(damage, prayedAgainst);
                         },
                         'timer': delay
                     });
-                    //
+
                     this.attackTarget.onAttackedImmediate(this.attackStyle); // send immediate signal to target that it was attacked
-                    this.attackTimer = this.stats[this.attackStyle].attackCooldown;
+                    
+                    let attackCooldown;
+                    if (this.stats.combatOverride && this.stats.Custom.attackCooldown) {
+                        attackCooldown = this.stats.Custom.attackCooldown;
+                    }
+                    else if (this.stats[this.attackStyle].attackCooldown) {
+                        attackCooldown = this.stats[this.attackStyle].attackCooldown;
+                    };
+                    this.attackTimer = attackCooldown;
+                    
                 };
+
             };
+
         };
+
     };
 
     gauntletCombatCalc() {

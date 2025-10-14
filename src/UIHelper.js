@@ -167,29 +167,33 @@ export class UIHelper {
             let imName;
             let width;
             let height;
-            if (this.data.game.UI.inventoryMapping['inv0'] === 'Melee') {
-                imName = 'crystalHalberd';
-                width = 1143;
-                height = 1457;
-            }
-            else if (this.data.game.UI.inventoryMapping['inv0'] === 'Ranged') {
-                imName = 'crystalBow';
-                width = 1491;
-                height = 1237;
-            }
-            else if (this.data.game.UI.inventoryMapping['inv0'] === 'Magic') {
-                imName = 'crystalStaff';
-                width = 1123;
-                height = 1456;
+            let cb;
+            const value = this.data.game.UI.inventoryMapping['inv0'];
+            if (value) {
+                if (value === 'Melee') {
+                    imName = 'crystalHalberd';
+                    width = 1143;
+                    height = 1457;
+                }
+                else if (value === 'Ranged') {
+                    imName = 'crystalBow';
+                    width = 1491;
+                    height = 1237;
+                }
+                else if (value === 'Magic') {
+                    imName = 'crystalStaff';
+                    width = 1123;
+                    height = 1456;
+                };
+                cb = this.clickboxes.filter(c => c.key === 'inv0')[0];
+                ctx.drawImage(
+                    this.imageMap[imName],
+                    0, 0, width, height,
+                    cb.x + cb.width * (1 - iconScale) / 2, 
+                    cb.y + cb.height * (1 - iconScale) / 2, 
+                    cb.width * iconScale, cb.height * iconScale
+                );
             };
-            let cb = this.clickboxes.filter(c => c.key === 'inv0')[0];
-            ctx.drawImage(
-                this.imageMap[imName],
-                0, 0, width, height,
-                cb.x + cb.width * (1 - iconScale) / 2, 
-                cb.y + cb.height * (1 - iconScale) / 2, 
-                cb.width * iconScale, cb.height * iconScale
-            );
 
             cb = this.clickboxes.filter(c => c.key === 'inv4')[0];
             ctx.drawImage(
@@ -227,7 +231,7 @@ export class UIHelper {
         // --- boss health bar
         ctx.fillStyle = 'black';
         ctx.fillText(
-            `Boss Health (Phase ${this.data.boss.phase}):`, 
+            `Boss Health (Phase ${this.data.boss ? this.data.boss.phase : undefined}):`, 
             this.canvas.width / 2, this.marginVerticalHP
         );
         ctx.fillStyle = 'black';
@@ -237,11 +241,11 @@ export class UIHelper {
         const fullBarWidth = outlineWidth - 4;
         ctx.fillRect(this.marginHorizontalHP + 2, this.marginVerticalHP + 12, fullBarWidth, 16);
         ctx.fillStyle = 'green';
-        const bossBarWidth = (this.data.boss.health / this.data.boss.stats.lvlHitpoints) * fullBarWidth;
+        const bossBarWidth = ((this.data.boss ? this.data.boss.health : 99) / (this.data.boss ? this.data.boss.stats.lvlHitpoints : 99)) * fullBarWidth;
         ctx.fillRect(this.marginHorizontalHP + 2, this.marginVerticalHP + 12, bossBarWidth, 16);
         ctx.fillStyle = 'white';
         ctx.fillText(
-            `${this.data.boss.health} / ${this.data.boss.stats.lvlHitpoints}`, 
+            `${this.data.boss ? this.data.boss.health : 99} / ${this.data.boss ? this.data.boss.stats.lvlHitpoints : 99}`, 
             this.canvas.width / 2, this.marginVerticalHP + 25
         );
 

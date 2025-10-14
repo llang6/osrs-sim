@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { AnimationHelper } from './AnimationHelper.js';
 import { simGauntlet } from './simGauntlet.js';
+import { simWardens } from './simWardens.js';
 
 
 const modelKey = {
@@ -63,6 +64,18 @@ const modelKey = {
         'human_castwave_staff': 'attackMagic',
         'zaros_vertical_casting': 'attackMagic_alt',
         'human_eat': 'eat'
+    },
+    'Warden': {
+        'npc_wardens_enraging01': 'idle',
+        'npc_wardens_enraged01': 'attack'
+    },
+    'Zebak': {
+        'npc_zebak01_idle': 'idle',
+        'npc_zebak01_attack_ranged_enraged': 'attack'
+    },
+    'BaBa': {
+        'npc_mandrill_idle': 'idle',
+        'npc_baba_attack_melee': 'attack'
     },
     'Yami': {
         'npc_yama01_idle01': 'idle',
@@ -134,7 +147,28 @@ const modelKey = {
     },
     'vfxFirewaveImpact': {
         'wave_impact': 'idle'
-    }
+    },
+    'vfxZebakProjectileMagicInitial': {
+        'projectile_zebak_pitcher01_enraged': 'idle'
+    },
+    'vfxZebakProjectileMagicBreak': {
+        'spotanim_zebak_magic01': 'idle'
+    },
+    'vfxZebakProjectileMagic': {
+        'zuk_proj': 'idle'
+    },
+    'vfxZebakProjectileRangedInitial': {
+        'projectile_zebak_ranged01': 'idle'
+    },
+    'vfxZebakProjectileRangedBreak': {
+        'spotanim_zebak_ranged01': 'idle'
+    },
+    'vfxZebakProjectileRanged': {
+        'zuk_proj': 'idle'
+    },
+    'vfxFallingRock': {
+        'ga_beast_rock_fall_fastest': 'idle'
+    },
 };
 
 
@@ -188,7 +222,7 @@ async function loadAssets() {
     ];
 
     try {
-        const imagePromises = imageNames.map(name => loadImageAsset(`../assets/images/${name}.png`));
+        const imagePromises = imageNames.map(name => loadImageAsset(`/assets/images/${name}.png`));
         const loadedImages = await Promise.all(imagePromises);
         console.log('All image assets loaded successfully.');
         for (let i = 0; i < imageNames.length; i++) {
@@ -199,7 +233,7 @@ async function loadAssets() {
     };
 
     try {
-        const soundPromises = soundNames.map(name => loadSoundAsset(`../assets/sounds/${name}.wav`));
+        const soundPromises = soundNames.map(name => loadSoundAsset(`/assets/sounds/${name}.wav`));
         const loadedSounds = await Promise.all(soundPromises);
         console.log('All sound assets loaded successfully.');
         for (let i = 0; i < soundNames.length; i++) {
@@ -231,7 +265,7 @@ async function loadAssets() {
 async function loadModels() {
     const loader = new GLTFLoader();
     const modelNames = Object.keys(modelKey);
-    const modelPromises = modelNames.map(name => loader.loadAsync(`../models/${name}.gltf`));
+    const modelPromises = modelNames.map(name => loader.loadAsync(`/models/${name}.gltf`));
     const gltfs = await Promise.all(modelPromises);
     console.log('All models loaded successfully.');
 
@@ -280,6 +314,9 @@ function welcome() {
     const gauntletOptionsScreen = document.getElementById('gauntlet-options-screen');
     gauntletOptionsScreen.style.pointerEvents = 'none';
     gauntletOptionsScreen.style.visibility = 'hidden';
+    const wardensOptionsScreen = document.getElementById('wardens-options-screen');
+    wardensOptionsScreen.style.pointerEvents = 'none';
+    wardensOptionsScreen.style.visibility = 'hidden';
 
     // hide game elements
     const canvas = document.getElementById('c');
@@ -309,6 +346,35 @@ export function goToGauntletOptions() {
     const gauntletOptionsScreen = document.getElementById('gauntlet-options-screen');
     gauntletOptionsScreen.style.pointerEvents = 'all';
     gauntletOptionsScreen.style.visibility = 'visible';
+
+    // hide game elements
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'none';
+    canvas.style.visibility = 'hidden';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'hidden';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'none';
+    UI.style.visibility = 'hidden';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'hidden';
+};
+
+
+export function goToWardensOptions() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // hide welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'none';
+    welcomeScreen.style.visibility = 'hidden';
+
+    // show options screen
+    const wardensOptionsScreen = document.getElementById('wardens-options-screen');
+    wardensOptionsScreen.style.pointerEvents = 'all';
+    wardensOptionsScreen.style.visibility = 'visible';
 
     // hide game elements
     const canvas = document.getElementById('c');
@@ -381,14 +447,68 @@ function launchGauntlet() {
 };
 
 
+function launchWardens() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // hide welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'none';
+    welcomeScreen.style.visibility = 'hidden';
+
+    // hide options screen
+    const wardensOptionsScreen = document.getElementById('wardens-options-screen');
+    wardensOptionsScreen.style.pointerEvents = 'none';
+    wardensOptionsScreen.style.visibility = 'hidden';
+
+    // show game screen
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'all';
+    canvas.style.visibility = 'visible';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'visible';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'all';
+    UI.style.visibility = 'visible';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'visible';
+
+    // parse options
+    const options = {
+        'accuracy': document.querySelector('#wardens-options-form #stat-block #accuracy').value,
+        'minHit': document.querySelector('#wardens-options-form #stat-block #minHit').value,
+        'maxHit': document.querySelector('#wardens-options-form #stat-block #maxHit').value,
+        'attackSpeed': document.querySelector('#wardens-options-form #stat-block #speed').value,
+        'hitpoints': document.querySelector('#wardens-options-form #stat-block #hitpoints').value,
+        'prayer': document.querySelector('#wardens-options-form #stat-block #prayer').value,
+        'lightning': document.querySelector('#wardens-options-form #lightning').checked,
+        'prayerProjectiles': document.querySelector('#wardens-options-form #prayerProjectiles').checked,
+        'fallingBoulders': document.querySelector('#wardens-options-form #fallingBoulders').checked,
+        'invincibility': document.querySelector('#wardens-options-form #invincibility').checked,
+        'infinitePrayer': document.querySelector('#wardens-options-form #infinitePrayer').checked,
+        'infiniteRun': document.querySelector('#wardens-options-form #infiniteRun').checked
+    };
+
+    // run game code with options
+    simWardens(modelMap, modelKey, imageMap, soundMap, options);
+};
+
+
 const gauntletOptionsButton = document.getElementById('gauntlet-options-button');
 gauntletOptionsButton.onclick = goToGauntletOptions;
 
-const goBackButton = document.getElementById('go-back-button');
-goBackButton.onclick = welcome;
+const wardensOptionsButton = document.getElementById('wardens-options-button');
+wardensOptionsButton.onclick = goToWardensOptions;
+
+const goBackButtons = document.querySelectorAll('.go-back-button');
+goBackButtons.forEach(b => b.onclick = welcome);
 
 const launchGauntletButton = document.getElementById('launch-gauntlet-button');
 launchGauntletButton.onclick = launchGauntlet;
+
+const launchWardensButton = document.getElementById('launch-wardens-button');
+launchWardensButton.onclick = launchWardens;
 
 
 await loadAssets();

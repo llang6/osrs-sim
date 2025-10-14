@@ -564,6 +564,11 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
             player.drainPrayer();
         };
 
+        // handle food and potion timers
+        if (DATA.game.tickChange) {
+            player.decrementTimers();
+        };
+
         // update the queue
         if (DATA.game.tickChange) {
             const newQueue = [];

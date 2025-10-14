@@ -33,6 +33,10 @@ html, body {
   background-color: grey;
 }
 
+input {
+  text-align: right;
+}
+
 #game-container {
   position: relative;
   width: 1140px;
@@ -71,7 +75,7 @@ html, body {
   font-size: 16pt;
 }
 
-#gauntlet-options-screen {
+#gauntlet-options-screen, #wardens-options-screen {
   position: absolute;
   left: 0;
   top: 0;
@@ -93,6 +97,10 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 10px;
+}
+
+.sub-stat-block {
+  text-align: right;
 }
 
 #c, #c2 {

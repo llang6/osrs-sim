@@ -88,7 +88,7 @@ export class CanvasHelper {
             );
         };
 
-        if (this.data.boss.hitsplats.length) {
+        if (this.data.boss && this.data.boss.hitsplats.length) {
             this.data.boss.hitsplats = this.data.boss.hitsplats.filter(
                 (obj) => obj.timer.getElapsedTime() <= obj.duration
             );
@@ -96,7 +96,7 @@ export class CanvasHelper {
 
         if (this.data.game.tickChange) {
             this.data.player.overheadHPTimer = Math.max(this.data.player.overheadHPTimer - 1, 0);
-            this.data.boss.overheadHPTimer = Math.max(this.data.boss.overheadHPTimer - 1, 0);
+            if (this.data.boss) {this.data.boss.overheadHPTimer = Math.max(this.data.boss.overheadHPTimer - 1, 0)};
         };
 
         // draw objects:
@@ -178,7 +178,7 @@ export class CanvasHelper {
         };
 
         // render boss hitsplats
-        if (this.data.boss.hitsplats.length && this.gameProperties.renderHitsplats) {
+        if (this.data.boss && this.data.boss.hitsplats.length && this.gameProperties.renderHitsplats) {
             for (let hitsplat of this.data.boss.hitsplats) {
                 const position = this.data.boss.hull.position.clone();
                 position.y += this.data.boss._hitsplatOffsetY;
@@ -210,7 +210,7 @@ export class CanvasHelper {
         };
 
         // render boss HP bar
-        if (this.data.boss.overheadHPTimer > 0) {
+        if (this.data.boss && this.data.boss.overheadHPTimer > 0) {
             const position = this.data.boss.hull.position.clone();
             position.y += this.data.boss._overheadHPOffsetY;
             position.project(this.camera);

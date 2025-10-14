@@ -70,7 +70,7 @@ export function getAccessoryTiles(tile, size, worldData) {
     };
     perimeterTiles = perimeterTiles.filter(tile => isValidTile(tile, worldData));
     meleeTiles = meleeTiles.filter(tile => isValidTile(tile, worldData));
-    underTiles = underTiles.filter(tile => isValidTile(tile, worldData));
+    //underTiles = underTiles.filter(tile => isValidTile(tile, worldData));
     return {
         'perimeterTiles': perimeterTiles,
         'meleeTiles': meleeTiles,
@@ -247,6 +247,28 @@ export function contains(arrayOfArrays, array) {
     );
 };
 
+export function tileRange(tile0, tile1) {
+    const array = [];
+    const [x0, y0] = tile0;
+    const [x1, y1] = tile1;
+    for (let x = x0; x <= x1; x++) {
+        for (let y = y0; y <= y1; y++) {
+            array.push([x, y]);
+        };
+    };
+    return array;
+};
+
+export function tileSetDiff(arrayOfTiles1, arrayOfTiles2) {
+    const array = [];
+    for (let tile of arrayOfTiles1) {
+        if (!contains(arrayOfTiles2, tile)) {
+            array.push(tile);
+        };
+    };
+    return array;
+};
+
 export function worldCoord2Tile(coord, gameProperties) {
     // coord is an object with 'x', 'y', and 'z' properties
     // gameProperties must have 'width' (in tiles), 'height' (in tiles), and 'tileSize' (in pixels (?)) properties
@@ -282,10 +304,48 @@ export function rotArray2Deg(array) {
     return 180 * (1 - array[1] / Math.PI);
 };
 
+export function shuffle(array) {
+    // thanks, Internet!
+    // create a shallow copy to avoid modifying the original array
+    const shuffled = array.slice(); 
+    let currentIndex = shuffled.length;
+    let randomIndex;
+
+    // while there remain elements to shuffle ...
+    while (currentIndex !== 0) {
+        // pick a remaining element
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+
+        // and swap it with the current element
+        [shuffled[currentIndex], shuffled[randomIndex]] = [
+        shuffled[randomIndex],
+        shuffled[currentIndex],
+        ];
+    }
+
+    return shuffled;
+};
+
 export function getRotationDegrees(point0, point1) {
     const r = point1.clone().sub(point0.clone());
     const x = r.x;
     const y = r.z;
+    if (x === 0) {
+        if (y < 0) {
+            return 0;
+        } else if (y > 0) {
+            return 180;
+        } else {
+            return 0; // default if you are in the exact same position as boss (unlikely)
+        };
+    } else if (y === 0) {
+        if (x < 0) {
+            return 270;
+        } else if (x > 0) {
+            return 90;
+        };
+    };
     const thetaRef = Math.abs(Math.atan(y / x) * 180 / Math.PI);
     if (x > 0 && y > 0) {
         return 90 + thetaRef;
