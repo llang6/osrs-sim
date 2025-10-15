@@ -375,6 +375,17 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
                 if (player.path.length) {
                     drawDestinationTile(player.path[player.path.length - 1]);
                 };
+                // also re-send signal on next tick so that eating doesn't cancel aggro unless done after clicking npc?
+                // tbh might only need to be sent on next tick
+                DATA.requests.queue.push({
+                    'fun': () => {
+                        player.setAttackTarget(boss);
+                        if (player.path.length) {
+                            drawDestinationTile(player.path[player.path.length - 1]);
+                        };
+                    },
+                    'timer': 1
+                });
             };
         };
     };
