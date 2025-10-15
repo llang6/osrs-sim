@@ -218,7 +218,13 @@ async function loadAssets() {
         'hunllefTornado',
         'playerShoot',
         'prayerDepleted',
-        'prayerDenied'
+        'prayerDenied',
+        'baba_boulder_fall',
+        'baba_boulder_crash',
+        'warden_lightning_strike',
+        'warden_take_damage',
+        'warden_charging',
+        'warden_hiss_1'
     ];
 
     try {

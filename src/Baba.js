@@ -61,8 +61,8 @@ export class Baba {
             'modelMap': modelMap,
             'animationKey': modelKey,
             'soundMap': soundMap,
-            // 'warningSoundName': '',
-            'damageSoundName': 'projectileImpact',
+            'warningSoundName': 'baba_boulder_fall',
+            'damageSoundName': 'baba_boulder_crash',
             'modelName': 'vfxFallingRock'
         });
 

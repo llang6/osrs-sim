@@ -232,6 +232,9 @@ export class TOALightningTiles {
                 this.volleyCount = 0;
                 this.volleyCooldown = this.volleyCooldownTicks;
                 this.getNewTileSets();
+                //this.vfx.soundMap['warden_hiss_1'].currentTime = 0;
+                //this.vfx.soundMap['warden_hiss_1'].volume = 0.02;
+                //this.vfx.soundMap['warden_hiss_1'].play();
             };
 
             if (this.tileSets.length && (this.individualCooldown <= 0) && (this.volleyCount < this.volleySize)) {
@@ -307,9 +310,9 @@ export class TOALightningTiles {
 
             // play the lightning sound
             if (playSound) {
-                this.vfx.soundMap['lightning'].currentTime = 0;
-                this.vfx.soundMap['lightning'].volume = 0.02;
-                this.vfx.soundMap['lightning'].play();
+                this.vfx.soundMap['warden_lightning_strike'].currentTime = 0;
+                this.vfx.soundMap['warden_lightning_strike'].volume = 0.02;
+                this.vfx.soundMap['warden_lightning_strike'].play();
             };
         
         };

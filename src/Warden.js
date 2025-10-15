@@ -49,6 +49,9 @@ export class Warden {
         this.initModel(initTile, initHeading);
 
         this.takeDamage(-Math.floor(0.20 * this.stats.lvlHitpoints));
+        this.soundMap['warden_charging'].currentTime = 0;
+        this.soundMap['warden_charging'].volume = 0.02;
+        this.soundMap['warden_charging'].play();
 
         this.queuedActions.push({
             'fun': () => {
@@ -114,9 +117,9 @@ export class Warden {
         };
 
         if (value > 0) {
-            this.soundMap['enemyDamage'].currentTime = 0;
-            this.soundMap['enemyDamage'].volume = 0.2;
-            this.soundMap['enemyDamage'].play();
+            this.soundMap['warden_take_damage'].currentTime = 0;
+            this.soundMap['warden_take_damage'].volume = 0.02;
+            this.soundMap['warden_take_damage'].play();
         };
 
         let indexPosition = 0;
