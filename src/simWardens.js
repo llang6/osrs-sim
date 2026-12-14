@@ -88,7 +88,10 @@ export function simWardens(modelMap, modelKey, imageMap, soundMap, options=null)
             'protectionPrayer': null,
             'offensivePrayer': null,
             'queue': []
-        }
+        },
+        'player': null,
+        'boss': null,
+        'npcs': []
     };
 
     // create renderer
@@ -215,8 +218,9 @@ export function simWardens(modelMap, modelKey, imageMap, soundMap, options=null)
 
     // create the boss objects:
     const boss = new Warden(scene, GAME_PROPERTIES, DATA, chatHelper, modelMap, modelKey, soundMap, 
-        [9, 5], 'S', {'lvlHitpoints': 100}, options);
+        [9, 5], 'S', {'lvlHitpoints': 2640}, options);
     DATA.boss = boss;
+    DATA.npcs.push(boss);
 
     const zebak = new Zebak(scene, GAME_PROPERTIES, DATA, chatHelper, modelMap, modelKey, soundMap, 
         [1, 6], 'SE', options);
@@ -286,8 +290,8 @@ export function simWardens(modelMap, modelKey, imageMap, soundMap, options=null)
                 x: (pos.x / canvas.width ) *  2 - 1,
                 y: (pos.y / canvas.height) * -2 + 1
             };
-            const { clickedBoss, clickedCoord } = pickHelper.pick(pickPosition, scene, camera);
-            if (clickedCoord && (!clickedBoss || event.shiftKey)) {
+            const { clickedNPC, clickedCoord } = pickHelper.pick(pickPosition, scene, DATA, camera);
+            if (clickedCoord && (!clickedNPC || event.shiftKey)) {
                 const tile = helpers.worldCoord2Tile(clickedCoord, GAME_PROPERTIES);
                 if (!helpers.isValidTile(tile, GAME_PROPERTIES)) {return};
                 // valid yellow click
@@ -296,13 +300,22 @@ export function simWardens(modelMap, modelKey, imageMap, soundMap, options=null)
                 updatePath(tile);
                 player.setAttackTarget(null);
             }
-            else if (clickedBoss) {
+            else if (clickedNPC) {
                 // valid red click
                 drawClickX({x: event.clientX, y: event.clientY}, 'red');
-                player.setAttackTarget(boss);
+                player.setAttackTarget(clickedNPC);
                 if (player.path.length) {
                     drawDestinationTile(player.path[player.path.length - 1]);
                 };
+                DATA.requests.queue.push({
+                    'fun': () => {
+                        player.setAttackTarget(clickedNPC);
+                        if (player.path.length) {
+                            drawDestinationTile(player.path[player.path.length - 1]);
+                        };
+                    },
+                    'timer': 1
+                });
             };
         };
     };

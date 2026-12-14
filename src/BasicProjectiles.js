@@ -214,9 +214,9 @@ export class PlayerProjectiles {
         model.lookAt(targetPosition);
         this.scene.add(model);
         
-        this.vfx.soundMap['playerShoot'].currentTime = 0; // to do: change sound
-        this.vfx.soundMap['playerShoot'].volume = 0.2;
-        this.vfx.soundMap['playerShoot'].play();
+        // this.vfx.soundMap['playerShoot'].currentTime = 0; // to do: change sound
+        // this.vfx.soundMap['playerShoot'].volume = 0.2;
+        // this.vfx.soundMap['playerShoot'].play();
 
         const mixer = new THREE.AnimationMixer(model);
         let action;

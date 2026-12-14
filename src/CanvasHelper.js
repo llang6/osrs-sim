@@ -88,15 +88,19 @@ export class CanvasHelper {
             );
         };
 
-        if (this.data.boss && this.data.boss.hitsplats.length) {
-            this.data.boss.hitsplats = this.data.boss.hitsplats.filter(
-                (obj) => obj.timer.getElapsedTime() <= obj.duration
-            );
+        for (let npc of this.data.npcs) {
+            if (npc.hitsplats.length) {
+                npc.hitsplats = npc.hitsplats.filter(
+                    (obj) => obj.timer.getElapsedTime() <= obj.duration
+                );
+            };
         };
 
         if (this.data.game.tickChange) {
             this.data.player.overheadHPTimer = Math.max(this.data.player.overheadHPTimer - 1, 0);
-            if (this.data.boss) {this.data.boss.overheadHPTimer = Math.max(this.data.boss.overheadHPTimer - 1, 0)};
+            for (let npc of this.data.npcs) {
+                npc.overheadHPTimer = Math.max(npc.overheadHPTimer - 1, 0)
+            };
         };
 
         // draw objects:
@@ -170,58 +174,79 @@ export class CanvasHelper {
                 const x = (position.x * this.canvas.width / 2) + this.canvas.width / 2;
                 const y = - (position.y * this.canvas.height / 2) + this.canvas.height / 2;
                 ctx.fillStyle = 'red';
-                ctx.fillRect(x - 50 / 2, y - 6 / 2, 50, 6);
+                const width = this.data.player._overheadHPWidth ? this.data.player._overheadHPWidth : 50;
+                ctx.fillRect(x - width / 2, y - 6 / 2, width, 6);
                 const proportion = this.data.player.health / this.data.player.stats.lvlHitpoints;
                 ctx.fillStyle = 'green';
-                ctx.fillRect(x - 50 / 2, y - 6 / 2, proportion * 50, 6);
+                ctx.fillRect(x - width / 2, y - 6 / 2, proportion * width, 6);
             };
         };
 
-        // render boss hitsplats
-        if (this.data.boss && this.data.boss.hitsplats.length && this.gameProperties.renderHitsplats) {
-            for (let hitsplat of this.data.boss.hitsplats) {
-                const position = this.data.boss.hull.position.clone();
-                position.y += this.data.boss._hitsplatOffsetY;
+        for (let npc of this.data.npcs) {
+            // render NPC hitsplats
+            if (npc.hitsplats.length && this.gameProperties.renderHitsplats) {
+                for (let hitsplat of npc.hitsplats) {
+                    const position = npc.hull.position.clone();
+                    position.y += npc._hitsplatOffsetY;
+                    position.project(this.camera);
+                    if (position.x >= -1 && position.x <= 1 && position.y >= -1 && position.y <= 1) {
+                        const x = (position.x * this.canvas.width / 2) + this.canvas.width / 2;
+                        const y = - (position.y * this.canvas.height / 2) + this.canvas.height / 2;
+                        const [pixelOffsetX, pixelOffsetY] = this.hitsplatOffsets[hitsplat.indexPosition];
+                        let color = 'red'; 
+                        if (hitsplat.value === 0) {
+                            color = 'blue';
+                        } else if (hitsplat.value < 0) {
+                            color = 'purple';
+                        };
+                        ctx.drawImage(
+                            this.imageMap[`${color}Hitsplat`], 
+                            x + pixelOffsetX, y + pixelOffsetY, 
+                            this.hitsplatRenderWidth, this.hitsplatRenderHeight
+                        );
+                        ctx.font = "14px RuneScape UF";
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = 'white';
+                        ctx.fillText(
+                            `${Math.abs(hitsplat.value)}`, 
+                            x + pixelOffsetX + this.hitsplatTextOffsetX, y + pixelOffsetY + this.hitsplatTextOffsetY
+                        );
+                    };
+                };
+            };
+
+            // render NPC HP bars
+            if (npc.overheadHPTimer > 0) {
+                const position = npc.hull.position.clone();
+                position.y += npc._overheadHPOffsetY;
                 position.project(this.camera);
                 if (position.x >= -1 && position.x <= 1 && position.y >= -1 && position.y <= 1) {
                     const x = (position.x * this.canvas.width / 2) + this.canvas.width / 2;
                     const y = - (position.y * this.canvas.height / 2) + this.canvas.height / 2;
-                    const [pixelOffsetX, pixelOffsetY] = this.hitsplatOffsets[hitsplat.indexPosition];
-                    let color = 'red'; 
-                    if (hitsplat.value === 0) {
-                        color = 'blue';
-                    } else if (hitsplat.value < 0) {
-                        color = 'purple';
-                    };
-                    ctx.drawImage(
-                        this.imageMap[`${color}Hitsplat`], 
-                        x + pixelOffsetX, y + pixelOffsetY, 
-                        this.hitsplatRenderWidth, this.hitsplatRenderHeight
-                    );
-                    ctx.font = "14px RuneScape UF";
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = 'white';
-                    ctx.fillText(
-                        `${Math.abs(hitsplat.value)}`, 
-                        x + pixelOffsetX + this.hitsplatTextOffsetX, y + pixelOffsetY + this.hitsplatTextOffsetY
-                    );
+                    ctx.fillStyle = 'red';
+                    const width = npc._overheadHPWidth ? npc._overheadHPWidth : 50;
+                    ctx.fillRect(x - width / 2, y - 6 / 2, width, 6);
+                    const proportion = npc.health / npc.stats.lvlHitpoints;
+                    ctx.fillStyle = 'green';
+                    ctx.fillRect(x - width / 2, y - 6 / 2, proportion * width, 6);
                 };
             };
-        };
 
-        // render boss HP bar
-        if (this.data.boss && this.data.boss.overheadHPTimer > 0) {
-            const position = this.data.boss.hull.position.clone();
-            position.y += this.data.boss._overheadHPOffsetY;
-            position.project(this.camera);
-            if (position.x >= -1 && position.x <= 1 && position.y >= -1 && position.y <= 1) {
-                const x = (position.x * this.canvas.width / 2) + this.canvas.width / 2;
-                const y = - (position.y * this.canvas.height / 2) + this.canvas.height / 2;
-                ctx.fillStyle = 'red';
-                ctx.fillRect(x - 150 / 2, y - 6 / 2, 150, 6);
-                const proportion = this.data.boss.health / this.data.boss.stats.lvlHitpoints;
-                ctx.fillStyle = 'green';
-                ctx.fillRect(x - 150 / 2, y - 6 / 2, proportion * 150, 6);
+            // render NPC charge bars
+            if (npc.overheadChargeTimer > 0) {
+                const position = npc.hull.position.clone();
+                position.y += npc._overheadChargeOffsetY;
+                position.project(this.camera);
+                if (position.x >= -1 && position.x <= 1 && position.y >= -1 && position.y <= 1) {
+                    const x = (position.x * this.canvas.width / 2) + this.canvas.width / 2;
+                    const y = - (position.y * this.canvas.height / 2) + this.canvas.height / 2;
+                    ctx.fillStyle = 'black';
+                    const width = npc._overheadChargeWidth ? npc._overheadChargeWidth : 50;
+                    ctx.fillRect(x - width / 2, y - 6 / 2, width, 6);
+                    const proportion = (npc.stats.chargeTime - npc.chargeTimer) / npc.stats.chargeTime;
+                    ctx.fillStyle = 'yellow';
+                    ctx.fillRect(x - width / 2, y - 6 / 2, proportion * width, 6);
+                };
             };
         };
 

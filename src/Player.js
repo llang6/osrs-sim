@@ -250,6 +250,7 @@ export class Player {
         if (target) {
             this.lastAttackTarget = target;
             //---
+            console.log('target.tilePosition:', target.tilePosition);
             const {meleeTiles} = helpers.getAccessoryTiles(target.tilePosition, target.size, this.gameProperties);
             const {pathToTarget} = helpers.calculatePath(this.tilePosition, meleeTiles, this.gameProperties);
             this.setPath(pathToTarget);
@@ -273,8 +274,9 @@ export class Player {
         };
         this.animationHelper.playAnimation('eat');
         this.data.tracking.foodCount += 1;
-        console.log('eating food on tick', this.data.game.tick)
-        console.log('foodTimer:', this.foodTimer, 'attackTimer', this.attackTimer)
+        this.soundMap['eat'].currentTime = 0;
+        this.soundMap['eat'].volume = 0.04;
+        this.soundMap['eat'].play();
     };
 
     drinkPotion() {
@@ -288,6 +290,9 @@ export class Player {
         this.foodTimer += 3;
         this.animationHelper.playAnimation('eat');
         this.data.tracking.drinkCount += 1;
+        this.soundMap['drink'].currentTime = 0;
+        this.soundMap['drink'].volume = 0.02;
+        this.soundMap['drink'].play();
     };
 
     decrementTimers() {
@@ -304,9 +309,11 @@ export class Player {
         };
     };
 
-    takeDamage(value, prayedAgainst=false) {
+    takeDamage(value, prayedAgainst=false, overhit=false) {
         if (this.state !== 'active') {return};
-        this.health = Math.max(this.health - value, 0);
+
+        const damageValue = overhit ? value : Math.min(this.health, value);
+        this.health -= damageValue;
 
         if (value === 0) {
             this.soundMap['playerDamageBlock'].currentTime = 0;
@@ -325,7 +332,7 @@ export class Player {
             indexPosition = (this.hitsplats[this.hitsplats.length - 1].indexPosition + 1) % 4;
         };
         this.hitsplats.push({
-            'value': value,
+            'value': damageValue,
             'prayedAgainst': prayedAgainst,
             'indexPosition': indexPosition,
             'timer': new THREE.Clock(),
@@ -638,7 +645,7 @@ export class Player {
 
         if (this.attackTarget) {
 
-            if (this.attackTarget.state === 'inactive') {
+            if (this.attackTarget.state !== 'active') {
                 // stop attacking a dead npc
                 this.setAttackTarget(null);
                 return;
@@ -679,15 +686,28 @@ export class Player {
                     }
                     else if (this.attackStyle === 'Magic') {
                         this.animationHelper.playAnimation('attackMagic_alt');
-                        // this.soundMap['projectileShoot'].play(); // change this sound
+                        this.soundMap['magic_cast'].currentTime = 0;
+                        this.soundMap['magic_cast'].volume = 0.02;
+                        this.soundMap['magic_cast'].play();
                         delay = (d <= 2) ? 2 : 3;
+                        this.data.requests.queue.push({
+                            'fun': () => {
+                                this.soundMap['magic_impact'].currentTime = 0;
+                                this.soundMap['magic_impact'].volume = 0.02;
+                                this.soundMap['magic_impact'].play();
+                            },
+                            'timer': delay
+                        });
                         this.projectiles.addNewProjectile(this.hull, this.attackTarget.hull, 'Magic', delay);
                     };
 
                     let damage = 0;
                     if (this.stats.combatOverride) {
-                        if (Math.random() < this.stats.Custom.accuracy) {
-                            damage = this.stats.Custom.minHit + Math.floor(Math.random() * (this.stats.Custom.maxHit - this.stats.Custom.minHit + 1));
+                        const acc = this.stats.Custom.accuracy ? this.stats.Custom.accuracy : this.stats[this.attackStyle].accuracy;
+                        const minHit = this.stats.Custom.minHit !== undefined ? this.stats.Custom.minHit : this.stats[this.attackStyle].minHit;
+                        const maxHit = this.stats.Custom.maxHit ? this.stats.Custom.maxHit : this.stats[this.attackStyle].maxHit;
+                        if (Math.random() < acc) {
+                            damage = minHit + Math.floor(Math.random() * (maxHit - minHit + 1));
                             damage = Math.min(Math.max(damage, 1), this.attackTarget.health);
                         };
                     }
@@ -697,13 +717,17 @@ export class Player {
                             damage = Math.min(Math.max(Math.floor(Math.random() * (M + 1)), 1), this.attackTarget.health);
                         };
                     };
+                    if (this.attackTarget.name.slice(0, 9) === 'VoidFlare') {
+                        damage = 71;
+                    };
 
                     const prayedAgainst = this.attackTarget.protectionPrayer === this.attackStyle;
                     if (prayedAgainst) {damage = 0};
 
+                    const currentTarget = this.attackTarget;
                     this.data.requests.queue.push({
                         'fun': () => {
-                            this.lastAttackTarget.takeDamage(damage, prayedAgainst);
+                            currentTarget.takeDamage(damage, prayedAgainst);
                         },
                         'timer': delay
                     });
@@ -718,6 +742,9 @@ export class Player {
                         attackCooldown = this.stats[this.attackStyle].attackCooldown;
                     };
                     this.attackTimer = attackCooldown;
+                    if (this.attackTarget.name.slice(0, 9) === 'VoidFlare') {
+                        this.attackTimer = 2;
+                    };
                     
                 };
 

@@ -242,6 +242,8 @@ export function getHeadingDirection(tile1, tile2) {
 };
 
 export function contains(arrayOfArrays, array) {
+    if (array.length === 0) {throw new Error('Subject tile is empty')};
+    if (arrayOfArrays.length === 0) {return false};
     return arrayOfArrays.some(a => 
         (a[0] === array[0]) && (a[1] === array[1])
     );

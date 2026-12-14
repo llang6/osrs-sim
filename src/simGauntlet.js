@@ -167,7 +167,10 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
             'protectionPrayer': null,
             'offensivePrayer': null,
             'queue': []
-        }
+        },
+        'player': null,
+        'boss': null,
+        'npcs': []
     };
 
     // create renderer
@@ -291,6 +294,7 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
     const boss = new Hunllef(scene, GAME_PROPERTIES, DATA, chatHelper, modelMap, modelKey, soundMap, 
         bossInitTile, bossInitHeading, bossStats, options);
     DATA.boss = boss;
+    DATA.npcs.push(boss);
     boss.setProtectionPrayer(bossInitProtectionPrayer);
     boss.setAttackTarget(player);
     canvasHelper.objectsWithOverheads.push(boss);
@@ -362,16 +366,16 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
                 x: (pos.x / canvas.width ) *  2 - 1,
                 y: (pos.y / canvas.height) * -2 + 1
             };
-            const { clickedBoss, clickedCoord } = pickHelper.pick(pickPosition, scene, camera);
-            if (clickedCoord && (!clickedBoss || event.shiftKey)) {
+            const { clickedNPC, clickedCoord } = pickHelper.pick(pickPosition, scene, DATA, camera);
+            if (clickedCoord && (!clickedNPC || event.shiftKey)) {
                 drawClickX({x: event.clientX, y: event.clientY});
                 drawClickTileFromCoord(clickedCoord);
                 updatePath(clickedCoord);
                 player.setAttackTarget(null);
             }
-            else if (clickedBoss) {
+            else if (clickedNPC) {
                 drawClickX({x: event.clientX, y: event.clientY}, 'red');
-                player.setAttackTarget(boss);
+                player.setAttackTarget(clickedNPC);
                 if (player.path.length) {
                     drawDestinationTile(player.path[player.path.length - 1]);
                 };
@@ -379,7 +383,7 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
                 // tbh might only need to be sent on next tick
                 DATA.requests.queue.push({
                     'fun': () => {
-                        player.setAttackTarget(boss);
+                        player.setAttackTarget(clickedNPC);
                         if (player.path.length) {
                             drawDestinationTile(player.path[player.path.length - 1]);
                         };

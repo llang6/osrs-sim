@@ -1,9 +1,28 @@
+// to run:
+// npx vite
+
+// to deploy update:
+// 
+
+// Bugs / To-Do:
+//
+// no right-click options
+// no upper left option preview or tooltip
+//
+// hunllef's prayer disable stops you from attacking -- normal?
+//
+// warden opening has major lag
+// warden has no death animation or sound
+//
+// yama has no death animation
+// walls continue after yama dies
+
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { AnimationHelper } from './AnimationHelper.js';
 import { simGauntlet } from './simGauntlet.js';
 import { simWardens } from './simWardens.js';
-
+import { simYama } from './simYama.js';
 
 const modelKey = {
     'Lad': {
@@ -169,6 +188,24 @@ const modelKey = {
     'vfxFallingRock': {
         'ga_beast_rock_fall_fastest': 'idle'
     },
+    'YamaThrone': {
+        'npc_yama_noncombat_idle01': 'idle'
+    },
+    'VoidFlare': {
+        'npc_voidflare_idle': 'idle'
+    },
+    'vfxShadowWall': {
+        'vfx_shadow_wall01': 'idle'
+    },
+    'vfxShadowCrash': {
+        'vfx_player_yama_falling_rock_impact01': 'idle'
+    },
+    'vfxYamaRangedWarning': {
+        'vfx_player_yama_magic_shadow_impact01': 'idle'
+    },
+    'vfxYamaMagicWarning': {
+        'vfx_player_yama_magic_fire_impact01': 'idle'
+    }
 };
 
 
@@ -199,6 +236,8 @@ async function loadAssets() {
     ];
 
     const soundNames = [
+        'eat',
+        'drink',
         'enemyDamage',
         'playerDamageBlock',
         'playerDamage1',
@@ -208,6 +247,8 @@ async function loadAssets() {
         'lightning',
         'projectileShoot',
         'projectileImpact',
+        'magic_cast',
+        'magic_impact',
         'slash',
         'burn',
         'hunllefChange',
@@ -216,6 +257,8 @@ async function loadAssets() {
         'hunllefPrayer',
         'hunllefStomp',
         'hunllefTornado',
+        'hunllefHurt',
+        'hunllefDeath',
         'playerShoot',
         'prayerDepleted',
         'prayerDenied',
@@ -224,7 +267,18 @@ async function loadAssets() {
         'warden_lightning_strike',
         'warden_take_damage',
         'warden_charging',
-        'warden_hiss_1'
+        'warden_hiss_1',
+        'yama_magic_auto_warning',
+        'yama_magic_auto_hit',
+        'yama_ranged_auto_warning',
+        'yama_ranged_auto_hit',
+        'yama_melee',
+        'yama_snap',
+        'yama_wave',
+        'yama_void_flare_spawn',
+        'yama_void_flare_explode',
+        'yama_shadow_crash_explode',
+        'yama_shadow_crash_explode_2'
     ];
 
     try {
@@ -323,6 +377,9 @@ function welcome() {
     const wardensOptionsScreen = document.getElementById('wardens-options-screen');
     wardensOptionsScreen.style.pointerEvents = 'none';
     wardensOptionsScreen.style.visibility = 'hidden';
+    const yamaOptionsScreen = document.getElementById('yama-options-screen');
+    yamaOptionsScreen.style.pointerEvents = 'none';
+    yamaOptionsScreen.style.visibility = 'hidden';
 
     // hide game elements
     const canvas = document.getElementById('c');
@@ -381,6 +438,35 @@ export function goToWardensOptions() {
     const wardensOptionsScreen = document.getElementById('wardens-options-screen');
     wardensOptionsScreen.style.pointerEvents = 'all';
     wardensOptionsScreen.style.visibility = 'visible';
+
+    // hide game elements
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'none';
+    canvas.style.visibility = 'hidden';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'hidden';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'none';
+    UI.style.visibility = 'hidden';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'hidden';
+};
+
+
+export function goToYamaOptions() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // hide welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'none';
+    welcomeScreen.style.visibility = 'hidden';
+
+    // show options screen
+    const yamaOptionsScreen = document.getElementById('yama-options-screen');
+    yamaOptionsScreen.style.pointerEvents = 'all';
+    yamaOptionsScreen.style.visibility = 'visible';
 
     // hide game elements
     const canvas = document.getElementById('c');
@@ -501,11 +587,60 @@ function launchWardens() {
 };
 
 
+function launchYama() {
+    // hide loading screen
+    const loadScreen = document.getElementById('loading-screen');
+    loadScreen.style.visibility = 'hidden';
+
+    // hide welcome screen
+    const welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.style.pointerEvents = 'none';
+    welcomeScreen.style.visibility = 'hidden';
+
+    // hide options screen
+    const yamaOptionsScreen = document.getElementById('yama-options-screen');
+    yamaOptionsScreen.style.pointerEvents = 'none';
+    yamaOptionsScreen.style.visibility = 'hidden';
+
+    // show game screen
+    const canvas = document.getElementById('c');
+    canvas.style.pointerEvents = 'all';
+    canvas.style.visibility = 'visible';
+    const canvas2 = document.getElementById('c2');
+    canvas2.style.visibility = 'visible';
+    const UI = document.getElementById('UI');
+    UI.style.pointerEvents = 'all';
+    UI.style.visibility = 'visible';
+    const chat = document.getElementById('chat');
+    chat.style.visibility = 'visible';
+
+    // parse options
+    const options = {
+        'meleeAccuracy': document.querySelector('#yama-options-form #stat-block #meleeAccuracy').value,
+        'meleeMaxHit': document.querySelector('#yama-options-form #stat-block #meleeMaxHit').value,
+        'magicAccuracy': document.querySelector('#yama-options-form #stat-block #magicAccuracy').value,
+        'magicMaxHit': document.querySelector('#yama-options-form #stat-block #magicMaxHit').value,
+        'hitpoints': document.querySelector('#yama-options-form #stat-block #hitpoints').value,
+        'prayer': document.querySelector('#yama-options-form #stat-block #prayer').value,
+        // 'pursuit': document.querySelector('#yama-options-form #pursuit').checked,
+        'invincibility': document.querySelector('#yama-options-form #invincibility').checked,
+        'infinitePrayer': document.querySelector('#yama-options-form #infinitePrayer').checked,
+        'infiniteRun': document.querySelector('#yama-options-form #infiniteRun').checked
+    };
+
+    // run game code with options
+    simYama(modelMap, modelKey, imageMap, soundMap, options);
+};
+
+
 const gauntletOptionsButton = document.getElementById('gauntlet-options-button');
 gauntletOptionsButton.onclick = goToGauntletOptions;
 
 const wardensOptionsButton = document.getElementById('wardens-options-button');
 wardensOptionsButton.onclick = goToWardensOptions;
+
+const yamaOptionsButton = document.getElementById('yama-options-button');
+yamaOptionsButton.onclick = goToYamaOptions;
 
 const goBackButtons = document.querySelectorAll('.go-back-button');
 goBackButtons.forEach(b => b.onclick = welcome);
@@ -515,6 +650,9 @@ launchGauntletButton.onclick = launchGauntlet;
 
 const launchWardensButton = document.getElementById('launch-wardens-button');
 launchWardensButton.onclick = launchWardens;
+
+const launchYamaButton = document.getElementById('launch-yama-button');
+launchYamaButton.onclick = launchYama;
 
 
 await loadAssets();

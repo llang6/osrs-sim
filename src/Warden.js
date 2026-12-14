@@ -11,11 +11,13 @@ export class Warden {
     _r = 0.7; // hull diameter scale factor
     _overheadOffsetY = 10; // from half hull height to bottom of overhead
     _overheadHPOffsetY = 9;
+    _overheadHPWidth = 100;
     _hitsplatOffsetY = 0;
 
     constructor(scene, gameProperties, data, chatHelper, modelMap, modelKey, soundMap, 
         initTile, initHeading, stats, options=null) {
         
+        this.name = 'Warden';
         this.scene = scene;
         this.gameProperties = gameProperties;
         this.data = data;

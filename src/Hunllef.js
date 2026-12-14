@@ -12,6 +12,7 @@ export class Hunllef {
     _h = 10; // hull height
     _overheadOffsetY = 9; // from half hull height to bottom of overhead
     _overheadHPOffsetY = 8;
+    _overheadHPWidth = 100;
     _hitsplatOffsetY = 0;
 
     _projectileMaxHit = 68;
@@ -21,6 +22,7 @@ export class Hunllef {
     constructor(scene, gameProperties, data, chatHelper, modelMap, modelKey, soundMap, 
         initTile, initHeading, stats, options=null) {
         
+        this.name = 'Hunllef';
         this.scene = scene;
         this.gameProperties = gameProperties;
         this.data = data;
@@ -162,9 +164,9 @@ export class Hunllef {
             });
         };
 
-        this.soundMap['enemyDamage'].currentTime = 0;
-        this.soundMap['enemyDamage'].volume = 0.2;
-        this.soundMap['enemyDamage'].play();
+        this.soundMap['hunllefHurt'].currentTime = 0;
+        this.soundMap['hunllefHurt'].volume = 0.02;
+        this.soundMap['hunllefHurt'].play();
 
         let indexPosition = 0;
         if (this.hitsplats.length) {
@@ -183,9 +185,9 @@ export class Hunllef {
         this.state = 'inactive';
         this.animationHelper.playAnimation('death');
 
-        // this.soundMap['hunllefDie'].currentTime = 0;
-        // this.soundMap['hunllefDie'].volume = 0.5;
-        // this.soundMap['hunllefDie'].play();
+        this.soundMap['hunllefDeath'].currentTime = 0;
+        this.soundMap['hunllefDeath'].volume = 0.02;
+        this.soundMap['hunllefDeath'].play();
 
         this.chatHelper.addMessage(`You win! You ate ${this.data.tracking.foodCount} food and drank ${this.data.tracking.drinkCount} potion doses.`);
         this.chatHelper.addMessage(`Press SHIFT + R to return to the menu.`);
