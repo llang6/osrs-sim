@@ -569,7 +569,12 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
         if (DATA.game.accumulation >= GAME_PROPERTIES.tickLength) {
             DATA.game.tickChange = true;
             DATA.game.tick ++;
-            DATA.game.accumulation = 0;
+            // keep the leftover time so ticks don't drift long (was: accumulation = 0)
+            DATA.game.accumulation -= GAME_PROPERTIES.tickLength;
+            // after a long stall (tab hidden, debugger), don't try to catch up
+            if (DATA.game.accumulation > GAME_PROPERTIES.tickLength) {
+                DATA.game.accumulation = 0;
+            };
         };
 
         // handle prayer
@@ -605,6 +610,13 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
             boss.processQueuedActions();
         };
 
+        // ---- NPC turn: boss moves, then attacks, seeing where the player
+        // ---- stood at the end of the previous tick
+        if (DATA.game.tickChange) {
+            boss.attack();
+        };
+
+        // ---- player turn: pathing, movement, attack (sees the boss's new position)
         // handle pre-attack player movement
         if (DATA.game.tickChange) {
             player.handlePreAttack();
@@ -629,15 +641,13 @@ export function simGauntlet(modelMap, modelKey, imageMap, soundMap, options=null
             player.attack();
         };
 
-        // handle boss attacks
-        if (DATA.game.tickChange) {
-            boss.attack();
-        };
-
         boss.animateMovement();
 
         boss.projectiles.update();
         player.projectiles.update();
+        // tornadoes and floor still run after the player moves, as before.
+        // Tornadoes are NPCs in the real game, so they may belong in the NPC turn
+        // above; test in-game before moving them.
         boss.tornados.update();
         damageTiles.update();
 
