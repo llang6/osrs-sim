@@ -387,9 +387,12 @@ export class Hunllef {
 
             this.turnToTarget(this.attackTarget);
 
+            // The boss now acts before the player moves, so playerTile is where the
+            // player stood at the end of the previous tick (as in the real game).
             const playerTile = this.attackTarget.tilePosition;
             let { underTiles, meleeTiles } = helpers.getAccessoryTiles(this.tilePosition, this.size, this.gameProperties);
             let dist = helpers.getTileDistance(playerTile, underTiles);
+            const playerWasUnder = helpers.contains(underTiles, playerTile);
             // if out of range, move
             if (dist > this.stats.attackRange) {
                 const prevTile = [ ...this.tilePosition ];
@@ -413,7 +416,7 @@ export class Hunllef {
                 ], 'walk');
             }
             // if player under, move
-            else if (helpers.contains(underTiles, playerTile)) {
+            else if (playerWasUnder) {
                 const prevTile = [ ...this.tilePosition ];
                 let prevRotation = this.rotation;
                 if (this.queuedAnimations.length) {
@@ -429,9 +432,8 @@ export class Hunllef {
                     {'tile': prevTile, 'rotation': prevRotation}, 
                     {'tile': this.tilePosition, 'rotation': rotation}
                 ], 'walk');
-                if (this.attackTimer === 1) {
-                    this._queueStomp = true; // queue up the stomp for next tick
-                };
+                // (removed: _queueStomp one tick early. With the boss moving first,
+                // the stomp is decided on the attack tick itself, below.)
             };
             ({ underTiles, meleeTiles } = helpers.getAccessoryTiles(this.tilePosition, this.size, this.gameProperties));
             dist = helpers.getTileDistance(playerTile, underTiles);
@@ -454,8 +456,11 @@ export class Hunllef {
                 };
             }; 
             
-            if (this.attackTimer === 0) {
-                if (this._queueStomp) {
+            // Attack tick. Player under -> stomp (the wiggle above happens the same tick).
+            // Otherwise attack only if the step above brought the player into range;
+            // if not, attackTimer stays at 0 and the boss attacks on the first tick it is in range.
+            if (this.attackTimer === 0 && (playerWasUnder || dist <= this.stats.attackRange)) {
+                if (playerWasUnder) {
                     // stomp attack
                     // console.log('*stomp attack*');
                     this.soundMap['hunllefStomp'].volume = 0.2;
@@ -474,8 +479,7 @@ export class Hunllef {
                         },
                         'timer': 2
                     });
-                    this._queueStomp = false;
-                } 
+                }
                 else {
                     // projectile attack or tornados
                     if (this.tornadoTimer <= 0) {
